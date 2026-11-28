@@ -2,7 +2,7 @@ version: 2.1
 orbs:
   maven: circleci/maven@2.1.1
 jobs:
-  jobpremaven:
+  job_pre_maven:
     docker:
       - image: cimg/base:current
     type: build # or release, approval, no-op
@@ -19,7 +19,7 @@ jobs:
       - store_test_results:
           path: ~/test-results
 
-  jobincludemaven:
+  job_include_maven:
     machine: true
     type: build
     steps:
@@ -80,18 +80,19 @@ jobs:
       - run:
           name: Create app.yaml
           command: chmod +x app.yaml.sh && ./app.yaml.sh > ./app.yaml
-      - run:
-          name: Set up GCloud
-          command: |
-            echo ${GOOGLE_PROJECT_ID} |
-            echo $GCLOUD_SERVICE_KEY | base64 --decode | gcloud auth activate-service-account --key-file=-
-              gcloud --quiet config set project ${GOOGLE_PROJECT_ID}
+#      - run:
+#          name: Set up GCloud
+#          command: |
+#            echo ${GOOGLE_PROJECT_ID} |
+#            echo $GCLOUD_SERVICE_KEY | base64 --decode | gcloud auth activate-service-account --key-file=-
+#              gcloud --quiet config set project ${GOOGLE_PROJECT_ID}
 
 workflows:
-  workflowpremaven: 
+
+  workflow_pre_maven:
     jobs:
-      - jobpremaven:
-          name: jobpremaven
+      - job_pre_maven:
+          name: pointless_name
           post-steps:
             - run:
                 name: "Say hello"
@@ -99,14 +100,16 @@ workflows:
           filters:
             branches:
               only: circleci-project-setup
-  maven_test:
+
+  workflow_maven_test:
     jobs:
       - maven/test:
           command: '-X verify'
-  workflowpostmaven:
+
+  workflow_post_maven:
     jobs:
-      - jobincludemaven:
-          name: jobincludemaven
+      - job_include_maven:
+          name: pointless_name
           post-steps:
             - run:
                 name: "lag hei"
