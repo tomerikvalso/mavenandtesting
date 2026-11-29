@@ -19,7 +19,7 @@ jobs:
       - store_test_results:
           path: ~/test-results
 
-  job_include_maven:
+  job_main:
     machine: true
     type: build
     steps:
@@ -61,33 +61,22 @@ jobs:
       - run:
           name: Create app.yaml
           command: chmod +x app.yaml.sh && ./app.yaml.sh > ./app.yaml
-      - run:
-          name: Set up GCloud
-          command: |
-            echo ${GOOGLE_PROJECT_ID} |
-            echo $GCLOUD_SERVICE_KEY | base64 --decode | gcloud auth activate-service-account --key-file=-
-              gcloud --quiet config set project ${GOOGLE_PROJECT_ID}
+ #     - run:
+ #         name: Set up GCloud
+ #         command: |
+ #           echo ${GOOGLE_PROJECT_ID} |
+ #           echo $GCLOUD_SERVICE_KEY | base64 --decode | gcloud auth activate-service-account --key-file=-
+ #             gcloud --quiet config set project ${GOOGLE_PROJECT_ID}
 
 workflows:
-  workflow_pre_maven:
-    jobs:
-      - job_pre_maven:
-          name: pointless_name
-          post-steps:
-            - run:
-                name: "Say hello"
-                command: "echo Hello, World pre!"
-          filters:
-            branches:
-              only: circleci-project-setup
   workflow_maven_test:
     jobs:
       - maven/test:
           command: '-X verify'
   workflow_post_maven:
     jobs:
-      - job_include_maven:
-          name: pointless_name
+      - job_main:
+          name: job_main_name
           post-steps:
             - run:
                 name: "lag hei"
@@ -95,12 +84,12 @@ workflows:
           filters:
             branches:
               only: circleci-project-setup
-      - job_deploy:
-          name: deploy-staging
-          post-steps:
-            - run:
-                name: Deploy app
-                command: gcloud app deploy app.yaml
-          filters:
-            branches:
-              only: circleci-project-setup
+#      - job_deploy:
+#          name: deploy-staging
+#          post-steps:
+#            - run:
+#                name: Deploy app
+#                command: gcloud app deploy app.yaml
+#          filters:
+#            branches:
+#              only: circleci-project-setup
